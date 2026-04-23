@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>一路“常”安 - 研学项目</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        /* 优雅配色变量 */
+        :root {
+            --bg-warm-start: #fef7e8;      /* 暖米白 */
+            --bg-warm-end: #f5ede0;        /* 陶土米色 */
+            --primary-deep: #1e3a5f;       /* 深邃蓝（标题背景保留） */
+            --primary-mid: #2c5a7a;
+            --gold-soft: #d9b48b;
+            --gold-light: #ecd9c6;
+            --text-dark: #1f2e3e;
+            --text-soft: #3e5570;
+            --shadow-card: 0 20px 35px -12px rgba(0, 0, 0, 0.08), 0 1px 2px rgba(0,0,0,0.02);
+            --shadow-hover: 0 25px 40px -14px rgba(0, 0, 0, 0.12);
+            --radius-card: 28px;
+        }
+
+        body {
+            background: linear-gradient(145deg, #fef7e8 0%, #f5ede0 100%);
+            font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding-bottom: 60px;
+            position: relative;
+            line-height: 1.5;
+        }
+
+        /* 暖色抽象纹理 */
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 20% 30%, rgba(199, 160, 110, 0.05) 0%, transparent 60%),
+                        repeating-linear-gradient(45deg, rgba(0,0,0,0.008) 0px, rgba(0,0,0,0.008) 1px, transparent 1px, transparent 20px);
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        /* 头部：更简洁现代 */
+        .header {
+            background: linear-gradient(105deg, var(--primary-deep) 0%, var(--primary-mid) 100%);
+            color: #f8efcf;
+            padding: 14px 32px;
+            font-size: 22px;
+            font-weight: 600;
+            letter-spacing: -0.2px;
+            border-bottom-left-radius: 32px;
+            border-bottom-right-radius: 32px;
+            box-shadow: 0 8px 20px rgba(30, 58, 95, 0.2);
+            position: relative;
+            backdrop-filter: blur(2px);
+        }
+        .header::after {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, var(--gold-soft), rgba(217, 180, 139, 0.2), transparent);
+        }
+
+        /* 导航栏：玻璃质感 + 居中 */
+        .nav {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(12px);
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            padding: 8px 24px;
+            margin: 16px auto 28px;
+            border-radius: 80px;
+            width: fit-content;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03), 0 1px 1px rgba(0,0,0,0.02);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            position: sticky;
+            top: 12px;
+            z-index: 100;
+        }
+        .nav button {
+            background: transparent;
+            border: none;
+            color: var(--primary-deep);
+            font-size: 16px;
+            font-weight: 500;
+            padding: 10px 28px;
+            cursor: pointer;
+            border-radius: 40px;
+            transition: all 0.25s ease;
+            font-family: inherit;
+            letter-spacing: 0.3px;
+        }
+        .nav button.active {
+            background: var(--primary-deep);
+            color: white;
+            box-shadow: 0 6px 14px rgba(30, 58, 95, 0.2);
+        }
+        .nav button:hover:not(.active) {
+            background: rgba(30, 58, 95, 0.08);
+            transform: translateY(-1px);
+        }
+
+        /* 页面容器 */
+        .page {
+            display: none;
+            max-width: 1280px;
+            margin: 20px auto;
+            padding: 0 24px;
+        }
+        .page.active {
+            display: block;
+            animation: fadeUp 0.45s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 路线设计：双栏优雅布局 */
+        .route-row {
+            display: flex;
+            gap: 32px;
+            align-items: stretch;
+            flex-wrap: wrap;
+        }
+        .route-card {
+            flex: 1;
+            min-width: 320px;
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(2px);
+            border-radius: var(--radius-card);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            transition: all 0.3s ease;
+            border: 1px solid rgba(255, 255, 245, 0.7);
+        }
+        .route-card:hover {
+            transform: translateY(-4px);
+            box-shadow: var(--shadow-hover);
+        }
+        /* 移除之前的花哨装饰边框，保持简洁 */
+        .route-card::before,
+        .route-card::after {
+            display: none;
+        }
+        .route-card img,
+        .route-card video {
+            width: 100%;
+            border-radius: 20px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+            display: block;
+            aspect-ratio: 10 / 9;
+            object-fit: contain;
+            background: #eef2f0;
+        }
+        video {
+            outline: none;
+            border-radius: 20px;
+        }
+
+        /* 团队展示卡片 */
+        .team-full {
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: var(--radius-card);
+            padding: 20px;
+            box-shadow: var(--shadow-card);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border: 1px solid rgba(217, 180, 139, 0.2);
+        }
+        .team-full:hover {
+            transform: scale(1.01);
+            box-shadow: var(--shadow-hover);
+        }
+        .team-full::before,
+        .team-full::after {
+            display: none;  /* 去掉复杂的圆环装饰，更干净 */
+        }
+        .team-full img {
+            width: 100%;
+            height: auto;
+            border-radius: 24px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.05);
+            display: block;
+        }
+
+        /* 联系我们：优雅信息面板 */
+        .contact-text {
+            background: rgba(255, 255, 255, 0.9);
+            backdrop-filter: blur(4px);
+            padding: 40px 48px;
+            border-radius: var(--radius-card);
+            box-shadow: var(--shadow-card);
+            border: 1px solid rgba(217, 180, 139, 0.3);
+            line-height: 1.75;
+            font-size: 16px;
+            color: var(--text-dark);
+            transition: all 0.2s;
+        }
+        .contact-text::before,
+        .contact-text::after {
+            display: none;
+        }
+        /* 将联系方式排成更清晰的块 */
+        .contact-text br {
+            display: none;
+        }
+        .contact-text {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+        .contact-item {
+            display: flex;
+            align-items: baseline;
+            flex-wrap: wrap;
+            padding: 8px 0;
+            border-bottom: 1px dashed rgba(217, 180, 139, 0.3);
+        }
+        .contact-label {
+            width: 110px;
+            font-weight: 600;
+            color: var(--primary-deep);
+            letter-spacing: 0.3px;
+        }
+        .contact-value {
+            flex: 1;
+            color: var(--text-soft);
+        }
+        .project-note {
+            margin-top: 20px;
+            font-size: 0.85rem;
+            text-align: center;
+            color: #8b9bb0;
+            background: rgba(217, 180, 139, 0.1);
+            padding: 12px;
+            border-radius: 48px;
+        }
+
+        /* 响应式优化 */
+        @media (max-width: 860px) {
+            .route-row {
+                flex-direction: column;
+                gap: 24px;
+            }
+            .route-card {
+                min-width: auto;
+            }
+            .contact-text {
+                padding: 28px 24px;
+            }
+            .contact-label {
+                width: 90px;
+            }
+            .header {
+                padding: 18px 24px;
+                font-size: 22px;
+            }
+            .nav {
+                padding: 6px 18px;
+                gap: 8px;
+                margin: 12px auto 24px;
+            }
+            .nav button {
+                padding: 6px 18px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 560px) {
+            .contact-item {
+                flex-direction: column;
+                gap: 4px;
+            }
+            .contact-label {
+                width: auto;
+            }
+        }
+
+        /* 优雅滚动条 */
+        ::-webkit-scrollbar {
+            width: 6px;
+            background: #e0e6ed;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: var(--gold-soft);
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    一路“常”安 —— 研学项目
+</div>
+
+<div class="nav">
+    <button class="tab-btn active" onclick="openPage('route', event)">路线设计</button>
+    <button class="tab-btn" onclick="openPage('team', event)">团队展示</button>
+    <button class="tab-btn" onclick="openPage('contact', event)">联系我们</button>
+</div>
+
+<div id="route" class="page active">
+    <div class="route-row">
+        <div class="route-card">
+            <img src="一路常安/map1.jpg" alt="路线设计图">
+        </div>
+        <div class="route-card">
+            <img src="一路常安/map2.jpg" alt="路线设计图">
+        </div>
+    </div>
+</div>
+
+<div id="team" class="page">
+    <div class="team-full">
+        <img src="一路常安/photo.jpg" alt="团队展示">
+    </div>
+</div>
+
+<div id="contact" class="page">
+    <div class="contact-text">
+        <div class="contact-item">
+            <div class="contact-label">项目名称</div>
+            <div class="contact-value">一路“常”安</div>
+        </div>
+        <div class="contact-item">
+            <div class="contact-label">团队名称</div>
+            <div class="contact-value">一路“常”安项目组</div>
+        </div>
+        <div class="contact-item">
+            <div class="contact-label">指导老师</div>
+            <div class="contact-value">靳慧芳 · 贾凌云</div>
+        </div>
+        <div class="contact-item">
+            <div class="contact-label">团队成员</div>
+            <div class="contact-value">陈宇鹏 · 柳袭素 · 姚桃林 · 焦天阳 · 岳帅</div>
+        </div>
+        <div class="contact-item">
+            <div class="contact-label">联系电话</div>
+            <div class="contact-value"><a href="tel:19732766913" style="color: #1e3a5f; text-decoration: none; border-bottom: 1px dotted #d9b48b;">19732766913</a></div>
+        </div>
+        <div class="contact-item">
+            <div class="contact-label">电子邮箱</div>
+            <div class="contact-value"><a href="mailto:2636686818@qq.com" style="color: #1e3a5f; text-decoration: none; border-bottom: 1px dotted #d9b48b;">2636686818@qq.com</a></div>
+        </div>
+        <div class="project-note">
+            🌿 本项目为研学旅行路线设计展示，仅供比赛使用。
+        </div>
+    </div>
+</div>
+
+<script>
+// 保持原有 openPage 定义，并修复 event 传递问题（使得 active 样式正常）
+function openPage(pageName, evt) {
+    let pages = document.querySelectorAll(".page");
+    let btns = document.querySelectorAll(".tab-btn");
+
+    pages.forEach(p => p.classList.remove("active"));
+    btns.forEach(b => b.classList.remove("active"));
+
+    document.getElementById(pageName).classList.add("active");
+    // 如果传入了事件对象，则高亮当前点击的按钮；否则兼容旧用法（自动查找对应按钮）
+    if (evt && evt.currentTarget) {
+        evt.currentTarget.classList.add("active");
+    } else {
+        // 降级处理：根据页面名匹配按钮
+        let targetBtn = Array.from(btns).find(btn => btn.getAttribute('onclick')?.includes(`'${pageName}'`));
+        if (targetBtn) targetBtn.classList.add("active");
+    }
+}
+</script>
+
+</body>
+</html>
